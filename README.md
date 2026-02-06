@@ -1,6 +1,6 @@
-# VidCrop Studio
+# Cropper
 
-VidCrop Studio is a local web app for:
+Cropper is a local web app for:
 - video crop + trim (manual drag box + presets, timeline trim)
 - image crop (manual drag box + presets, heuristic auto-crop)
 - audio trim (single range or multi-segment cuts)
@@ -13,7 +13,7 @@ The app runs fully local with a FastAPI backend and ffmpeg processing.
 ## Project Structure
 
 ```
-vidcrop/
+cropper.git/
 ├── app/
 │   ├── main.py
 │   ├── requirements.txt
