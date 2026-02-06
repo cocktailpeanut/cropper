@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VidCrop Studio</title>
+    <link rel="stylesheet" href="/static/app.css?v=media" />
+  </head>
+  <body data-mode="empty">
+    <div class="app-shell">
+      <input id="fileInput" class="hidden-file-input" type="file" accept="video/*,image/*,audio/*" />
+
+      <main class="layout">
+        <section class="panel preview-panel">
+          <div class="video-wrap" id="videoWrap">
+            <button id="dropzone" class="dropzone" type="button" aria-label="Upload media by click or drag-and-drop">
+              <div class="dropzone-inner">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 17V7"></path>
+                  <path d="M8 11l4-4 4 4"></path>
+                  <path d="M5 19h14"></path>
+                </svg>
+                <p>Drop media here</p>
+                <span>or click to upload</span>
+              </div>
+            </button>
+            <div id="dropOverlay" class="drop-overlay hidden">Drop to upload media</div>
+            <video id="videoPlayer" controls playsinline></video>
+            <img id="imagePreview" class="image-preview hidden" alt="Image preview" />
+            <div id="audioStage" class="audio-stage hidden">
+              <div class="audio-card">
+                <div class="audio-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 3C8.13 3 5 6.13 5 10v4.58l-1.7 1.7A1 1 0 0 0 4 18h16a1 1 0 0 0 .7-1.7L19 14.58V10c0-3.87-3.13-7-7-7Zm-5 14v-1.17l1.5-1.5V10a5.5 5.5 0 0 1 11 0v4.33l1.5 1.5V17H7Zm5 4a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 21Z"></path>
+                  </svg>
+                </div>
+                <div class="audio-meta">
+                  <p id="audioTitle">Audio loaded</p>
+                  <span id="audioSub">Ready to trim</span>
+                </div>
+                <audio id="audioPlayer" controls></audio>
+              </div>
+            </div>
+            <div id="cropOverlay" class="crop-overlay">
+              <div id="cropBox" class="crop-box"></div>
+            </div>
+          </div>
+
+          <div class="timeline-panel" id="timelinePanel">
+            <div class="timeline-head">
+              <strong id="timelineTitle">Trim Timeline</strong>
+              <span class="timeline-time"><span id="currentTimeLabel">0:00.0</span> / <span id="durationLabel">0:00.0</span></span>
+            </div>
+            <div id="timelineEditor" class="timeline-editor">
+              <div id="thumbStrip" class="thumb-strip"></div>
+              <img id="waveformStrip" class="waveform-strip hidden" alt="Audio waveform" />
+              <div class="timeline-dim timeline-dim-left"></div>
+              <div class="timeline-dim timeline-dim-right"></div>
+              <div id="trimWindow" class="trim-window">
+                <button id="trimHandleStart" class="trim-handle trim-handle-start" type="button" aria-label="Trim start handle"></button>
+                <button id="trimHandleEnd" class="trim-handle trim-handle-end" type="button" aria-label="Trim end handle"></button>
+              </div>
+              <div id="timelinePlayhead" class="timeline-playhead"></div>
+            </div>
+            <div class="timeline-scale">
+              <span id="trimStartLabel">0:00.0</span>
+              <span class="timeline-scale-center">drag handles or scrub anywhere</span>
+              <span id="trimEndLabel">0:00.0</span>
+            </div>
+            <div class="trim-meta-grid">
+              <label>Start (sec) <input id="trimStart" type="number" min="0" step="0.1" value="0" /></label>
+              <label>End (sec) <input id="trimEnd" type="number" min="0" step="0.1" value="0" /></label>
+            </div>
+            <div class="inline-actions">
+              <button id="setStartNow" class="ghost-btn">Set Start = Current Time</button>
+              <button id="setEndNow" class="ghost-btn">Set End = Current Time</button>
+            </div>
+          </div>
+
+          <p id="statusLine" class="status-line">Drop image/video/audio to begin.</p>
+        </section>
+
+        <section class="panel controls-panel">
+          <div class="control-group" id="metaControls">
+            <h2>Metadata</h2>
+            <p id="metaLine" class="muted">No media loaded</p>
+          </div>
+
+          <div class="control-group" id="cropControls">
+            <h2>Crop Box</h2>
+            <div class="aspect-grid" id="aspectGrid">
+              <button data-aspect="free" class="aspect-btn active">Free</button>
+              <button data-aspect="16:9" class="aspect-btn">16:9</button>
+              <button data-aspect="9:16" class="aspect-btn">9:16</button>
+              <button data-aspect="1:1" class="aspect-btn">1:1</button>
+              <button data-aspect="4:5" class="aspect-btn">4:5</button>
+              <button data-aspect="21:9" class="aspect-btn">21:9</button>
+            </div>
+            <div class="crop-input-grid">
+              <label>X <input id="cropX" type="number" min="0" step="1" /></label>
+              <label>Y <input id="cropY" type="number" min="0" step="1" /></label>
+              <label>W <input id="cropW" type="number" min="2" step="2" /></label>
+              <label>H <input id="cropH" type="number" min="2" step="2" /></label>
+            </div>
+            <div class="inline-actions">
+              <button id="fullFrameBtn" class="ghost-btn">Full Frame</button>
+              <button id="centerSquareBtn" class="ghost-btn">Center Square</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="segmentControls">
+            <h2>Multi-Segment Cut</h2>
+            <p class="muted">When segments are present, they override the single trim range.</p>
+            <div class="inline-actions">
+              <button id="addSegmentBtn" class="ghost-btn">Add Segment From Range</button>
+              <button id="clearSegmentsBtn" class="ghost-btn">Clear Segments</button>
+            </div>
+            <ul id="segmentList" class="segment-list"></ul>
+          </div>
+
+          <div class="control-group" id="autoControls">
+            <h2>Auto Crop</h2>
+            <div class="auto-grid">
+              <label>
+                Mode
+                <select id="autoMode">
+                  <option value="black_static">Black Bars (Static)</option>
+                  <option value="black_adaptive">Black Bars (Adaptive)</option>
+                  <option value="subject_static">Subject/Activity (Static)</option>
+                  <option value="subject_adaptive">Subject/Activity (Adaptive)</option>
+                </select>
+              </label>
+              <label>
+                Window (sec)
+                <input id="windowSeconds" type="number" min="2" max="120" step="1" value="8" />
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button id="runAutoBtn" class="accent-btn">Detect & Apply</button>
+              <button id="clearAdaptiveBtn" class="ghost-btn">Disable Adaptive Plan</button>
+            </div>
+            <p id="autoSummary" class="muted">No auto-crop run yet.</p>
+          </div>
+
+          <div class="control-group export-group" id="exportControls">
+            <h2>Export</h2>
+            <label>
+              Output format
+              <select id="outputFormat"></select>
+            </label>
+            <button id="processBtn" class="accent-btn block">Process Media</button>
+            <div id="processProgress" class="process-progress hidden">
+              <div class="process-progress-head">
+                <span id="processStage">Waiting...</span>
+                <span id="processPercent">0%</span>
+              </div>
+              <div class="process-progress-track">
+                <div id="processFill" class="process-progress-fill"></div>
+              </div>
+            </div>
+            <a id="downloadLink" class="download-link" href="#" target="_blank" rel="noreferrer">Download result</a>
+            <img id="outputImage" class="output-image hidden" alt="Output image preview" />
+            <audio id="outputAudio" class="output-audio hidden" controls></audio>
+            <video id="outputPlayer" class="output-player" controls playsinline></video>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js?v=media"></script>
+  </body>
+</html>
